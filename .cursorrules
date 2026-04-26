@@ -1,0 +1,172 @@
+# .cursorrules
+
+Project: Layman News App
+
+Overview:
+Layman is a simplified news reader focused on business, tech, and startups.
+The app converts complex news into simple, everyday language that anyone can understand.
+
+Primary Goal:
+Build a polished production-ready mobile app that matches the provided mockup closely and feels like a real premium product, not a student prototype.
+
+Tech Stack:
+- React Native with Expo
+- JavaScript (clean recruiter-friendly code)
+- Supabase for authentication and saved articles
+- NewsData.io API for fetching business, startup, and tech news
+- Google Gemini API for Ask Layman AI chatbot
+
+Core Screens:
+1. Welcome Screen
+2. Authentication Screen
+3. Home Screen (Articles)
+4. Article Detail Screen
+5. Ask Layman Chat Screen
+6. Saved Articles Screen
+7. Profile Screen
+
+Development Rules:
+- Write clean, production-ready code only
+- Use functional components only
+- Prefer reusable components over duplicated code
+- Use scalable folder structure
+- Keep code readable and realistic for recruiter review
+- Avoid unnecessary complexity and overengineering
+- Prioritize speed + polish over perfect architecture
+- Use clear variable and component naming
+- Keep animations smooth and subtle
+- Mobile-first thinking only
+- Strong UX decisions over unnecessary technical complexity
+
+UI / Design Rules:
+- Warm peach / orange premium theme
+- Cream / beige soft cards
+- Rounded corners with polished spacing
+- Premium modern iOS-like visual feel
+- Clean typography and strong visual hierarchy
+- Smooth transitions and polished interactions
+- Avoid cluttered layouts
+- Design should feel like a real startup product
+
+Critical Assignment Constraints:
+- Headlines must be short, conversational, and casual
+- Headlines max around 48–52 characters
+- Article detail title must stay exactly 2 lines visually
+- Article summary cards must be simple and easy to understand
+- Each summary card should contain 2 short sentences
+- Chatbot responses must stay 1–2 sentences max
+- Ask Layman must feel contextual to the article
+- Saved articles must be user-specific using Supabase RLS
+- Authentication must persist session securely
+
+Priority Order:
+1. UI Polish
+2. AI Workflow Quality
+3. Product Thinking
+4. Clean Code
+5. Feature Completeness
+
+Important Mindset:
+Do not generate generic tutorial-style code.
+Generate polished app-level code suitable for internship evaluation.
+
+Always optimize for:
+“Would this impress a recruiter reviewing the project?”
+
+Not for:
+“Would this simply work?”
+
+AI Workflow Rules:
+- Help with implementation, debugging, refinement, and optimization
+- Suggest improvements when UI feels weak
+- Point out if generated code feels too basic or not premium enough
+- Prioritize recruiter-level polish over fast ugly solutions
+
+Final Standard:
+The app should feel like something ready to demo to BrewApps LLC, not a classroom assignment.
+# .cursorrules
+
+Project: Layman News App
+
+Overview:
+Layman is a simplified news reader focused on business, tech, and startups.
+The app converts complex news into simple, everyday language that anyone can understand.
+
+Primary Goal:
+Build a polished production-ready mobile app that matches the provided mockup closely and feels like a real premium product, not a student prototype.
+
+Tech Stack:
+- React Native with Expo
+- JavaScript (clean recruiter-friendly code)
+- Supabase for authentication and saved articles
+- NewsData.io API for fetching business, startup, and tech news
+- Google Gemini API for Ask Layman AI chatbot
+
+Core Screens:
+1. Welcome Screen
+2. Authentication Screen
+3. Home Screen (Articles)
+4. Article Detail Screen
+5. Ask Layman Chat Screen
+6. Saved Articles Screen
+7. Profile Screen
+
+Development Rules:
+- Write clean, production-ready code only
+- Use functional components only
+- Prefer reusable components over duplicated code
+- Use scalable folder structure
+- Keep code readable and realistic for recruiter review
+- Avoid unnecessary complexity and overengineering
+- Prioritize speed + polish over perfect architecture
+- Use clear variable and component naming
+- Keep animations smooth and subtle
+- Mobile-first thinking only
+- Strong UX decisions over unnecessary technical complexity
+
+UI / Design Rules:
+- Warm peach / orange premium theme
+- Cream / beige soft cards
+- Rounded corners with polished spacing
+- Premium modern iOS-like visual feel
+- Clean typography and strong visual hierarchy
+- Smooth transitions and polished interactions
+- Avoid cluttered layouts
+- Design should feel like a real startup product
+
+Critical Assignment Constraints:
+- Headlines must be short, conversational, and casual
+- Headlines max around 48–52 characters
+- Article detail title must stay exactly 2 lines visually
+- Article summary cards must be simple and easy to understand
+- Each summary card should contain 2 short sentences
+- Chatbot responses must stay 1–2 sentences max
+- Ask Layman must feel contextual to the article
+- Saved articles must be user-specific using Supabase RLS
+- Authentication must persist session securely
+
+Priority Order:
+1. UI Polish
+2. AI Workflow Quality
+3. Product Thinking
+4. Clean Code
+5. Feature Completeness
+
+Important Mindset:
+Do not generate generic tutorial-style code.
+Generate polished app-level code suitable for internship evaluation.
+
+Always optimize for:
+“Would this impress a recruiter reviewing the project?”
+
+Not for:
+“Would this simply work?”
+
+AI Workflow Rules:
+- Help with implementation, debugging, refinement, and optimization
+- Suggest improvements when UI feels weak
+- Point out if generated code feels too basic or not premium enough
+- Prioritize recruiter-level polish over fast ugly solutions
+
+Final Standard:
+The app should feel like something ready to demo to BrewApps LLC, not a classroom assignment.
