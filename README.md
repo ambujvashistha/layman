@@ -11,7 +11,7 @@ Layman is a mobile news reading app built with React Native and Expo. It simplif
       Browse startup and tech stories through a minimal and distraction-free reading experience.
     </td>
     <td width="40%" align="center" valign="top" rowspan="3">
-      <img src="./assets/layman_demo.mp4" alt="Layman Demo Walkthrough" width="260" /><br /><br />
+      <img src="./assets/layman_final.gif" alt="Layman Demo Walkthrough" width="260" /><br /><br />
       <h2>Layman Demo Walkthrough</h2>
     </td>
     <td width="30%" valign="top">
