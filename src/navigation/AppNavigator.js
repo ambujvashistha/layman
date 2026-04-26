@@ -5,7 +5,11 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { COLORS } from "../theme/theme";
 import { supabase } from "../lib/supabase";
-import { deleteSavedArticle, fetchSavedArticlesForUser, upsertSavedArticle } from "../services/savedArticles";
+import {
+  deleteSavedArticle,
+  fetchSavedArticlesForUser,
+  upsertSavedArticle,
+} from "../services/savedArticles";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import AuthScreen from "../screens/AuthScreen";
 import HomeScreen from "../screens/HomeScreen";
@@ -24,21 +28,44 @@ function MainTabs({ savedArticles, onToggleSave, user, onSignOut }) {
         headerShown: false,
         tabBarActiveTintColor: COLORS.orangeDeep,
         tabBarInactiveTintColor: COLORS.textSecondary,
-        tabBarStyle: { backgroundColor: COLORS.warmWhite, borderTopColor: COLORS.border },
+        tabBarStyle: {
+          backgroundColor: COLORS.warmWhite,
+          borderTopColor: COLORS.border,
+        },
         tabBarIcon: ({ color, size }) => {
-          const iconMap = { Home: "home-outline", Saved: "bookmark-outline", Profile: "person-outline" };
-          return <Ionicons name={iconMap[route.name]} size={size} color={color} />;
+          const iconMap = {
+            Home: "home-outline",
+            Saved: "bookmark-outline",
+            Profile: "person-outline",
+          };
+          return (
+            <Ionicons name={iconMap[route.name]} size={size} color={color} />
+          );
         },
       })}
     >
       <Tabs.Screen name="Home">
-        {(props) => <HomeScreen {...props} savedArticles={savedArticles} onToggleSave={onToggleSave} />}
+        {(props) => (
+          <HomeScreen
+            {...props}
+            savedArticles={savedArticles}
+            onToggleSave={onToggleSave}
+          />
+        )}
       </Tabs.Screen>
       <Tabs.Screen name="Saved">
-        {(props) => <SavedScreen {...props} savedArticles={savedArticles} onToggleSave={onToggleSave} />}
+        {(props) => (
+          <SavedScreen
+            {...props}
+            savedArticles={savedArticles}
+            onToggleSave={onToggleSave}
+          />
+        )}
       </Tabs.Screen>
       <Tabs.Screen name="Profile">
-        {(props) => <ProfileScreen {...props} user={user} onSignOut={onSignOut} />}
+        {(props) => (
+          <ProfileScreen {...props} user={user} onSignOut={onSignOut} />
+        )}
       </Tabs.Screen>
     </Tabs.Navigator>
   );
@@ -55,21 +82,56 @@ export default function AppNavigator() {
 
     const bootstrapAuth = async () => {
       if (!supabase) {
+        console.log("[Auth] No Supabase client - skipping bootstrap");
         setIsBootstrapping(false);
         return;
       }
 
-      const { data } = await supabase.auth.getSession();
-      if (mounted) {
-        setSession(data.session || null);
-        setIsBootstrapping(false);
+      try {
+        // First, try to get any existing session
+        const { data: sessionData } = await supabase.auth.getSession();
+
+        if (mounted) {
+          console.log(
+            "[Auth] Initial session check:",
+            sessionData?.session ? "Found" : "None",
+          );
+          setSession(sessionData?.session || null);
+          setIsBootstrapping(false);
+        }
+
+        // If no session yet, wait briefly for async storage restoration
+        if (!sessionData?.session) {
+          console.log("[Auth] Waiting for session restoration...");
+          await new Promise((resolve) => setTimeout(resolve, 500));
+
+          const { data: retryData } = await supabase.auth.getSession();
+          if (mounted && retryData?.session) {
+            console.log("[Auth] Session restored after wait");
+            setSession(retryData.session);
+          }
+        }
+      } catch (err) {
+        console.error("[Auth] Bootstrap error:", err);
+        if (mounted) {
+          setIsBootstrapping(false);
+        }
       }
     };
 
     bootstrapAuth();
+
+    // Listen for auth changes
     const { data: subscription } = supabase
-      ? supabase.auth.onAuthStateChange((_event, nextSession) => {
-          setSession(nextSession || null);
+      ? supabase.auth.onAuthStateChange((event, nextSession) => {
+          console.log(
+            "[Auth] State change:",
+            event,
+            nextSession ? "User present" : "No user",
+          );
+          if (mounted) {
+            setSession(nextSession);
+          }
         })
       : { data: { subscription: { unsubscribe: () => {} } } };
 
@@ -95,26 +157,67 @@ export default function AppNavigator() {
   }, [session?.user?.id]);
 
   const onToggleSave = async (article) => {
-    if (!session?.user?.id) return;
-    const userId = session.user.id;
+    console.log(
+      "[Save] Toggle save called, session:",
+      session ? "Present" : "Null",
+    );
 
-    const exists = savedArticles.find((item) => item.id === article.id);
-    if (exists) {
-      const { error } = await deleteSavedArticle(userId, article.id);
-      if (!error) {
-        setSavedArticles((current) => current.filter((item) => item.id !== article.id));
-      } else {
-        setSavedError(error);
-      }
+    if (!session?.user?.id) {
+      console.log("[Save] No session - user needs to login");
+      setSavedError("Please log in to save articles.");
       return;
     }
 
-    const { error } = await upsertSavedArticle(userId, article);
-    if (!error) {
-      setSavedArticles((current) => [article, ...current]);
-    } else {
-      setSavedError(error);
+    const userId = session.user.id;
+    const sourceUrl = article.sourceUrl;
+
+    console.log("[Save] User ID:", userId);
+    console.log("[Save] Article sourceUrl:", sourceUrl);
+
+    if (!sourceUrl) {
+      console.log("[Save] No sourceUrl - cannot save");
+      setSavedError("Cannot save: missing article URL.");
+      return;
     }
+
+    const exists = savedArticles.find((item) => item.sourceUrl === sourceUrl);
+
+    if (exists) {
+      console.log("[Save] Deleting article:", sourceUrl);
+      const { error } = await deleteSavedArticle(userId, sourceUrl);
+
+      if (error) {
+        console.error("[Save] Delete failed:", error);
+        setSavedError("Failed to remove article: " + error);
+        return;
+      }
+
+      console.log("[Save] Delete successful");
+      setSavedArticles((current) =>
+        current.filter((item) => item.sourceUrl !== sourceUrl),
+      );
+      setSavedError("");
+      return;
+    }
+
+    console.log("[Save] Saving article:", sourceUrl);
+    const { error } = await upsertSavedArticle(userId, article);
+
+    if (error) {
+      console.error("[Save] Save failed:", error);
+      setSavedError("Failed to save article: " + error);
+      return;
+    }
+
+    console.log("[Save] Save successful");
+    setSavedArticles((current) => [
+      {
+        ...article,
+        id: article.sourceUrl,
+      },
+      ...current,
+    ]);
+    setSavedError("");
   };
 
   const onSignOut = async () => {
@@ -155,7 +258,13 @@ export default function AppNavigator() {
             )}
           </Stack.Screen>
           <Stack.Screen name="ArticleDetail">
-            {(props) => <ArticleDetailScreen {...props} onToggleSave={onToggleSave} savedArticles={savedArticles} />}
+            {(props) => (
+              <ArticleDetailScreen
+                {...props}
+                onToggleSave={onToggleSave}
+                savedArticles={savedArticles}
+              />
+            )}
           </Stack.Screen>
           <Stack.Screen
             name="AskLayman"
