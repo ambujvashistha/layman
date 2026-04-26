@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabase";
 
 function mapRowToArticle(row) {
   return {
-    id: row.article_id,
+    id: row.source_url,
     title: row.title,
     image: row.image,
     sourceUrl: row.source_url,
@@ -16,11 +16,14 @@ function mapRowToArticle(row) {
 }
 
 export async function fetchSavedArticlesForUser(userId) {
-  if (!supabase || !userId) return { data: [], error: "Missing Supabase session" };
+  if (!supabase || !userId)
+    return { data: [], error: "Missing Supabase session" };
 
   const { data, error } = await supabase
     .from("saved_articles")
-    .select("article_id,title,image,source_url,summary_parts,suggestions,created_at")
+    .select(
+      "article_id,title,image,source_url,summary_parts,suggestions,created_at",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -33,7 +36,7 @@ export async function upsertSavedArticle(userId, article) {
 
   const payload = {
     user_id: userId,
-    article_id: article.id,
+    article_id: article.sourceUrl,
     title: article.title,
     image: article.image,
     source_url: article.sourceUrl,
@@ -42,17 +45,17 @@ export async function upsertSavedArticle(userId, article) {
   };
 
   const { error } = await supabase.from("saved_articles").upsert(payload, {
-    onConflict: "user_id,article_id",
+    onConflict: "user_id,source_url",
   });
   return { error: error?.message || "" };
 }
 
-export async function deleteSavedArticle(userId, articleId) {
+export async function deleteSavedArticle(userId, sourceUrl) {
   if (!supabase || !userId) return { error: "Missing Supabase session" };
   const { error } = await supabase
     .from("saved_articles")
     .delete()
     .eq("user_id", userId)
-    .eq("article_id", articleId);
+    .eq("source_url", sourceUrl);
   return { error: error?.message || "" };
 }
